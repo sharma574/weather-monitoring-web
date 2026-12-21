@@ -1,0 +1,196 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101d3c, #244f79);
+    color: white;
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Header */
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #d3e5f8;
+}
+
+/* Search Box */
+
+.search-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.search-box input {
+    width: 65%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+button {
+    padding: 14px 25px;
+    border: none;
+    border-radius: 10px;
+    background: #36a8e8;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1684c4;
+}
+
+/* Message */
+
+#message {
+    text-align: center;
+    margin: 15px;
+    color: #ffd3a5;
+}
+
+/* Current Weather */
+
+.current-weather {
+    background: rgba(255,255,255,0.12);
+    padding: 30px;
+    border-radius: 20px;
+    margin-top: 25px;
+}
+
+#cityName {
+    font-size: 27px;
+}
+
+#weatherDate {
+    color: #d3e5f8;
+    margin-top: 8px;
+}
+
+.temperature {
+    text-align: center;
+    padding: 25px;
+}
+
+#weatherIcon {
+    font-size: 65px;
+}
+
+.temperature h1 {
+    font-size: 55px;
+    margin: 10px;
+}
+
+/* Weather Details */
+
+.section-title {
+    margin: 30px 0 18px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.detail-card {
+    background: rgba(255,255,255,0.12);
+    padding: 22px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.detail-card span {
+    font-size: 30px;
+}
+
+.detail-card h3 {
+    margin: 12px 0;
+    font-size: 17px;
+}
+
+.detail-card p {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Forecast */
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.forecast-card {
+    background: rgba(255,255,255,0.12);
+    padding: 18px 10px;
+    text-align: center;
+    border-radius: 15px;
+}
+
+.forecast-card .icon {
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.forecast-card p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    margin-top: 45px;
+    color: #c9d9eb;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 650px) {
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .search-box input {
+        width: 70%;
+    }
+}
