@@ -1,214 +1,74 @@
 
-const searchBtn = document.getElementById("searchBtn");
 const cityInput = document.getElementById("cityInput");
+const searchBtn = document.getElementById("searchBtn");
+const weatherDisplay = document.getElementById("weatherDisplay");
 
-const weatherContent = document.getElementById("weatherContent");
-const message = document.getElementById("message");
-
-// Weather condition and icons
-
-function getWeatherInfo(code) {
-
-    const weather = {
-        0: ["Clear Sky", "☀️"],
-        1: ["Mainly Clear", "🌤️"],
-        2: ["Partly Cloudy", "⛅"],
-        3: ["Overcast", "☁️"],
-        45: ["Foggy", "🌫️"],
-        48: ["Rime Fog", "🌫️"],
-        51: ["Light Drizzle", "🌦️"],
-        53: ["Drizzle", "🌦️"],
-        55: ["Heavy Drizzle", "🌧️"],
-        61: ["Light Rain", "🌦️"],
-        63: ["Rain", "🌧️"],
-        65: ["Heavy Rain", "🌧️"],
-        71: ["Light Snow", "🌨️"],
-        73: ["Snow", "❄️"],
-        75: ["Heavy Snow", "❄️"],
-        80: ["Rain Showers", "🌧️"],
-        81: ["Rain Showers", "🌧️"],
-        82: ["Heavy Rain Showers", "⛈️"],
-        95: ["Thunderstorm", "⛈️"],
-        96: ["Thunderstorm with Hail", "⛈️"],
-        99: ["Thunderstorm with Hail", "⛈️"]
-    };
-
-    return weather[code] || ["Unknown", "🌤️"];
-}
-
-
-// Format time
-
-function formatTime(value) {
-    return value ? value.slice(11, 16) : "--";
-}
-
-
-// Display weather information
-
-function displayWeather(data) {
-
-    const current = data.current;
-    const daily = data.daily;
-
-    const info = getWeatherInfo(current.weather_code);
-
-    document.getElementById("cityName").textContent =
-        data.location.city + ", " + data.location.country;
-
-    document.getElementById("weatherDate").textContent =
-        new Date(current.time).toLocaleString();
-
-    document.getElementById("temperature").textContent =
-        current.temperature_2m + "°C";
-
-    document.getElementById("weatherIcon").textContent =
-        info[1];
-
-    document.getElementById("condition").textContent =
-        info[0];
-
-    document.getElementById("humidity").textContent =
-        current.relative_humidity_2m + "%";
-
-    document.getElementById("wind").textContent =
-        current.wind_speed_10m + " km/h";
-
-    document.getElementById("feels").textContent =
-        current.apparent_temperature + "°C";
-
-    document.getElementById("rain").textContent =
-        current.precipitation + " mm";
-
-    document.getElementById("sunrise").textContent =
-        formatTime(daily.sunrise[0]);
-
-    document.getElementById("sunset").textContent =
-        formatTime(daily.sunset[0]);
-
-
-    // Five-day forecast
-
-    const forecast = document.getElementById("forecast");
-
-    forecast.innerHTML = "";
-
-    daily.time.forEach((date, index) => {
-
-        const dayInfo = getWeatherInfo(
-            daily.weather_code[index]
-        );
-
-        const day = new Date(date).toLocaleDateString(
-            "en-US",
-            { weekday: "short", day: "numeric" }
-        );
-
-        const card = document.createElement("div");
-
-        card.className = "forecast-card";
-
-        const title = document.createElement("h3");
-        title.textContent = day;
-
-        const icon = document.createElement("div");
-        icon.className = "icon";
-        icon.textContent = dayInfo[1];
-
-        const condition = document.createElement("p");
-        condition.textContent = dayInfo[0];
-
-        const max = document.createElement("p");
-        max.textContent =
-            "Max: " + daily.temperature_2m_max[index] + "°C";
-
-        const min = document.createElement("p");
-        min.textContent =
-            "Min: " + daily.temperature_2m_min[index] + "°C";
-
-        const rain = document.createElement("p");
-        rain.textContent =
-            "Rain: " +
-            (daily.precipitation_probability_max[index] ?? "--")
-            + "%";
-
-        card.append(title, icon, condition, max, min, rain);
-
-        forecast.appendChild(card);
-
-    });
-
-    weatherContent.hidden = false;
-
-}
-
-
-// Search weather from Flask backend
-
-async function searchWeather() {
-
-    const city = cityInput.value.trim();
-
-    if (!city) {
-        message.textContent = "Please enter a city name.";
-        weatherContent.hidden = true;
-        return;
-    }
-
-    message.textContent = "Fetching weather data...";
-    weatherContent.hidden = true;
-
-    searchBtn.disabled = true;
+async function getWeather(city) {
+    weatherDisplay.innerHTML = "<p>Loading weather...</p>";
 
     try {
-
-        const response = await fetch(
-            `/api/weather?city=${encodeURIComponent(city)}`
+        const geoResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
         );
 
-        const data = await response.json();
+        const geoData = await geoResponse.json();
 
-        if (!response.ok) {
-            throw new Error(
-                data.error || "Something went wrong."
-            );
+        if (!geoData.results || geoData.results.length === 0) {
+            throw new Error("City not found!");
         }
 
-        displayWeather(data);
+        const place = geoData.results[0];
 
-        message.textContent = "";
+        const weatherURL =
+            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto`;
+
+        const response = await fetch(weatherURL);
+        const data = await response.json();
+
+        const current = data.current;
+        const daily = data.daily;
+
+        weatherDisplay.innerHTML = `
+            <h2>${place.name}, ${place.country || ""}</h2>
+            <h1>${current.temperature_2m}°C</h1>
+            <p>Weather Code: ${current.weather_code}</p>
+
+            <div class="weather-details">
+                <p>Feels Like: ${current.apparent_temperature}°C</p>
+                <p>Humidity: ${current.relative_humidity_2m}%</p>
+                <p>Wind Speed: ${current.wind_speed_10m} km/h</p>
+                <p>Precipitation: ${current.precipitation} mm</p>
+            </div>
+
+            <h3>5-Day Forecast</h3>
+            <div class="forecast">
+                ${daily.time.map((date, i) => `
+                    <div class="forecast-day">
+                        <p>${date}</p>
+                        <p>Max: ${daily.temperature_2m_max[i]}°C</p>
+                        <p>Min: ${daily.temperature_2m_min[i]}°C</p>
+                    </div>
+                `).join("")}
+            </div>
+        `;
 
     } catch (error) {
-
-        message.textContent = error.message;
-
-    } finally {
-
-        searchBtn.disabled = false;
-
+        weatherDisplay.innerHTML = `<p>${error.message}</p>`;
     }
-
 }
 
+searchBtn.addEventListener("click", () => {
+    const city = cityInput.value.trim();
 
-// Search button click
-
-searchBtn.addEventListener("click", searchWeather);
-
-
-// Press Enter to search
-
-cityInput.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-        searchWeather();
+    if (city) {
+        getWeather(city);
     }
-
 });
 
+cityInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        searchBtn.click();
+    }
+});
 
-// Default city
-
-cityInput.value = "Greater Noida";
-
-searchWeather();
+getWeather("Greater Noida");
